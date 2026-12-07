@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, kind TEXT,
     question TEXT, answer TEXT, correction TEXT, data TEXT
 );
+CREATE TABLE IF NOT EXISTS embeddings (
+    id TEXT PRIMARY KEY, model TEXT, text TEXT, vector TEXT, ts REAL
+);
 """
 
 
@@ -197,6 +200,33 @@ def save_place(key: str, data) -> None:
             "INSERT INTO places (key, data, ts) VALUES (?, ?, ?) "
             "ON CONFLICT(key) DO UPDATE SET data = excluded.data, ts = excluded.ts",
             (key, json.dumps(data, ensure_ascii=False), time.time()),
+        )
+
+
+def load_embeddings(model: str, deal: str) -> list[dict]:
+    """Всички индексирани обяви за този вид сделка: url, location, text и vector."""
+    with closing(_connect()) as connection:
+        rows = connection.execute(
+            "SELECT url, location, text, vector FROM embeddings JOIN listings USING (id) WHERE model = ? AND deal = ?",
+            (model, deal),
+        )
+        return [{**dict(row), "vector": json.loads(row["vector"])} for row in rows]
+
+
+def embedded_texts(model: str) -> dict[str, str]:
+    """id на обява -> описанието, за което вече има вектор от този модел."""
+    with closing(_connect()) as connection:
+        rows = connection.execute("SELECT id, text FROM embeddings WHERE model = ?", (model,))
+        return {row["id"]: row["text"] for row in rows}
+
+
+def save_embeddings(model: str, rows: list[tuple[str, str, list[float]]]) -> None:
+    """Записва (id, описание, вектор). Старият вектор на обявата се заменя."""
+    now = time.time()
+    with closing(_connect()) as connection, connection:
+        connection.executemany(
+            "INSERT OR REPLACE INTO embeddings VALUES (?, ?, ?, ?, ?)",
+            [(listing_id, model, text, json.dumps(vector), now) for listing_id, text, vector in rows],
         )
 
 

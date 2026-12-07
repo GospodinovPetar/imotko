@@ -23,3 +23,5 @@ FALLBACK_MODEL = os.getenv("IMOT_FALLBACK_MODEL", "nvidia/nemotron-3-ultra-550b-
 # Само мултимодални модели. Gemma 4 приема снимки, Nemotron Ultra - не.
 VISION_MODEL = os.getenv("IMOT_VISION_MODEL", "google/gemma-4-31b-it:free")
 VISION_FALLBACK_MODEL = os.getenv("IMOT_VISION_FALLBACK_MODEL", "nvidia/nemotron-3.5-super-vl:free")
+
+EMBEDDING_MODEL = os.getenv("IMOT_EMBEDDING_MODEL", "nvidia/nemotron-3.5-embed-1b:free")

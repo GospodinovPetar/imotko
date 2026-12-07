@@ -3,13 +3,16 @@
 Модулът не знае нищо за агента. Обявите са речници, които връща imotko.sources.
 """
 
+import logging
 import statistics
 from itertools import batched
 
-from imotko import store
+from imotko import rag, store
 from imotko.geo import enrich
 from imotko.search import facts, requirements, scoring
 from imotko.sources import source
+
+logger = logging.getLogger(__name__)
 
 MIN_LISTINGS_FOR_DISTRICT_MEDIAN = 5
 
@@ -286,4 +289,13 @@ def _check_details(candidates: list[dict], filters: dict, top: int, order_by: st
         if len(matching) >= top:
             break
 
+    _index_descriptions(to_check[:checked])
     return matching, checked
+
+
+def _index_descriptions(listings: list[dict]) -> None:
+    """rag.index, което никога не спира търсенето."""
+    try:
+        rag.index(listings)
+    except Exception:
+        logger.warning("описанията не са индексирани", exc_info=True)
