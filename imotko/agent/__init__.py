@@ -16,6 +16,7 @@ TOOLS = [
     tools.compare_districts,
     tools.distance_between,
     tools.read_description,
+    tools.search_descriptions,
     tools.report_error,
     vision.analyze_photos,
     tools.list_saved_searches,

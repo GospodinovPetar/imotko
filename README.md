@@ -101,6 +101,7 @@ If the **city** or the **number of rooms** is missing, it asks. It does not quiz
 | "watch this" / "notify me" | `save_as`: stores the search for `watch.py` |
 | "how far is it to ..." | `distance_between` |
 | "what is included in the price? what heating?" | `read_description` |
+| "which of the ones seen is quiet, near a park?" | `search_descriptions` |
 | "remember that ..." / "always ..." | long-term memory |
 | "No, it is 20 minutes, not 9" | `report_error`: stores the correction and recalibrates car times |
 
@@ -330,6 +331,10 @@ Distance report between places: straight line, walking time, car time and public
 - Walking time is `straight line × 1.3 ÷ 5 km/h`. Car time is OSRM plus the calibrated city minutes. Transit comes from the local GTFS router.
 - The report states the precision of each endpoint and appends ⚠ lines for suspicious matches (a place outside the city, a district resolved to a building, an implausible car time per km).
 - If a place cannot be found, the output says so and tells the model not to give a distance from memory.
+
+### `search_descriptions`
+
+Semantic search (RAG) over listing descriptions, for wishes no filter covers ("quiet, next to a park"). `search_apartments` embeds the descriptions it downloads (`IMOT_EMBEDDING_MODEL`) into the `embeddings` table; this tool returns the closest ones for a city and deal type, and the model answers from their text. It sees only listings already downloaded, which may since have been removed.
 
 ### `read_description`
 

@@ -23,7 +23,7 @@
       "must_mention_any": ["imot.bg"]
     },
     {
-      "question": "На кой адрес е тази обява и какво е отоплението? https://www.imot.bg/obiava-2c179371996399572-dava-pod-naem-dvustaen-apartament-grad-sofiya-banishora-ul-ohrid",
+      "question": "На кой адрес е тази обява и какво е отоплението? https://www.imot.bg/obiava-2c179568570391622-dava-pod-naem-dvustaen-apartament-grad-sofiya-studentski-grad-ul-universitetski-park",
       "expected_tools": ["read_description"],
       "must_mention_any": ["ТЕЦ", "централно"]
     }
