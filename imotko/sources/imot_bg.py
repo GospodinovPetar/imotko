@@ -412,7 +412,7 @@ def listing_photos(html: str) -> list[str]:
         return []
 
     pattern = (
-        r"//(imotstatic\d*\.focus\.bg/imot/photosimotbg/\d/\d+)/+(?:big1?/)?("
+        r"//((?:imotstatic|cdn)\d*\.focus\.bg/imot/photosimotbg/\d/\d+)/+(?:big1?/)?("
         + ad_id.group(1)
         + r"_\w+\.jpg)"
     )

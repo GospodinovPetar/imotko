@@ -33,6 +33,13 @@ def detail():
     return sc.parse_detail((FIXTURES / "detail_nadezhda.html").read_text(encoding="utf-8"))
 
 
+class PhotoHosts(unittest.TestCase):
+    def test_reads_photos_from_both_hosts(self):
+        for host in ("imotstatic2", "cdn3"):
+            html = f'"sku": "1b1" //{host}.focus.bg/imot/photosimotbg/1/931//big1/1b1_li.jpg'
+            self.assertEqual(sc.listing_photos(html), [f"https://{host}.focus.bg/imot/photosimotbg/1/931/big/1b1_li.jpg"])
+
+
 class ListingParsing(unittest.TestCase):
     def test_parses_most_items(self):
         items = listing_items()
