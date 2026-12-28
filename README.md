@@ -804,7 +804,7 @@ Everything is optional except the key. Set values in `.env` (a template is in [`
 | --- | --- | --- |
 | `OPENROUTER_API_KEY` | Your OpenRouter key (**required**) | |
 | `IMOT_MODEL` | Main chat model | `google/gemma-4-31b-it:free` |
-| `IMOT_FALLBACK_MODEL` | Used when the main model fails or returns 429 | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+| `IMOT_FALLBACK_MODEL` | Used when the main model fails or returns 429 | `openrouter/free` |
 | `IMOT_VISION_MODEL` | Photo model (must be multimodal) | `google/gemma-4-31b-it:free` |
 | `IMOT_VISION_FALLBACK_MODEL` | Fallback for photos | `nvidia/nemotron-3.5-super-vl:free` |
 | `WATCH_MIN_SCORE` | Minimum score for a new listing to be reported | `20` |

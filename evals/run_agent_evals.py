@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -27,13 +28,20 @@ from imotko import tracing  # noqa: E402
 from imotko.agent import imot_agent  # noqa: E402
 from imotko.quality import monitoring  # noqa: E402
 
+RETRIES = 3
+RETRY_PAUSE_SECONDS = 45
 CASES_FILE = Path(__file__).with_name("agent_cases.json")
 
 
 def check_case(case: dict) -> tuple[bool | None, list[str]]:
     """(True/False, проблеми), или (None, причина), ако моделът изобщо не е отговорил."""
-    run = imot_agent.run(case["question"], user_id="evals", session_id=f"eval-{uuid.uuid4().hex[:8]}")
-    answer = run.content if isinstance(run.content, str) else ""
+    for attempt in range(RETRIES):
+        run = imot_agent.run(case["question"], user_id="evals", session_id=f"eval-{uuid.uuid4().hex[:8]}")
+        answer = run.content if isinstance(run.content, str) else ""
+        if run.status != RunStatus.error and answer:
+            break
+        if attempt < RETRIES - 1:
+            time.sleep(RETRY_PAUSE_SECONDS)  # безплатните модели често връщат 429 за минута-две
     if run.status == RunStatus.error or not answer:
         return None, [f"моделът не отговори: {answer[:120] or 'празен отговор'}"]
 

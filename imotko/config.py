@@ -17,11 +17,11 @@ VERSION = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text())["project"
 DATA_DIR = Path(os.getenv("IMOT_DATA_DIR", PROJECT_ROOT))
 
 MAIN_MODEL = os.getenv("IMOT_MODEL", "google/gemma-4-31b-it:free")
-# безплатните модели често връщат 429, затова има резервен
-FALLBACK_MODEL = os.getenv("IMOT_FALLBACK_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+# безплатните модели често връщат 429 и понякога изчезват (404); openrouter/free избира сам свободен безплатен модел
+FALLBACK_MODEL = os.getenv("IMOT_FALLBACK_MODEL", "openrouter/free")
 
 # Само мултимодални модели. Gemma 4 приема снимки, Nemotron Ultra - не.
 VISION_MODEL = os.getenv("IMOT_VISION_MODEL", "google/gemma-4-31b-it:free")
 VISION_FALLBACK_MODEL = os.getenv("IMOT_VISION_FALLBACK_MODEL", "nvidia/nemotron-3.5-super-vl:free")
 
-EMBEDDING_MODEL = os.getenv("IMOT_EMBEDDING_MODEL", "nvidia/nemotron-3.5-embed-1b:free")
+EMBEDDING_MODEL = os.getenv("IMOT_EMBEDDING_MODEL", "nvidia/nemotron-3.5-embed-8b:free")

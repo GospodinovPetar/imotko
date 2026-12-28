@@ -5,11 +5,25 @@
 """
 
 import sys
+from datetime import date, datetime, time
 
 from imotko import store
 from imotko.geo import driving, geocode, transit
 
+# Зимната ваканция (24.12-6.01) има съкратено разписание, а Google е мерен в обикновен делник
+HOLIDAY_START, HOLIDAY_END = (12, 24), (1, 6)
+
 ROUTE_TOLERANCE = 0.25
+
+
+def reference_day() -> date:
+    """Обикновен делник за сравнение с Google: пропуска ваканцията, когато разписанието е различно."""
+    day = transit.next_weekday()
+    if (day.month, day.day) >= HOLIDAY_START:
+        day = date(day.year + 1, 1, 7)
+    elif (day.month, day.day) <= HOLIDAY_END:
+        day = date(day.year, 1, 7)
+    return transit.next_weekday(datetime.combine(day, time(12), transit.TIMEZONE))
 
 
 def run_checks() -> list[dict]:
@@ -69,7 +83,7 @@ def _check_route(route: dict) -> dict:
 
 def _check_transit(route: dict) -> dict:
     name = f"транспорт {route['from']} -> {route['to']}"
-    result = transit.route(route["city"], route["from_point"], route["to_point"])
+    result = transit.route(route["city"], route["from_point"], route["to_point"], reference_day())
     if not result["ok"]:
         return _result(name, False, result["reason"])
 
