@@ -376,14 +376,14 @@ def next_weekday(now: datetime | None = None) -> date:
     return today
 
 
-def load_timetable(city: str) -> tuple[Timetable | None, str]:
-    """(разписание, "") или (None, причина). Сваля данните при първа нужда."""
+def load_timetable(city: str, day: date | None = None) -> tuple[Timetable | None, str]:
+    """(разписание, "") или (None, причина). Сваля данните при първа нужда. day е само за проверките."""
     key = city_key(city)
     if key not in FEEDS:
         return None, f"няма публично разписание за {city}"
 
     with _city_lock(key):
-        day = next_weekday()
+        day = day or next_weekday()
         cached = _timetables_by_city.get(key)
         if cached and cached[0] == day:
             return cached[1], ""
@@ -510,14 +510,14 @@ def trace_back(timetable: Timetable, how_we_got_there: dict, last_stop: int) -> 
     return list(reversed(lines_backwards)), walking_seconds_total
 
 
-def route(city: str, origin: dict, destination: dict) -> dict:
+def route(city: str, origin: dict, destination: dict, day: date | None = None) -> dict:
     """{"ok": True, "minutes", "best_minutes", "lines", "transfers", "walk_minutes", "walk_only"} или {"ok": False, "reason"}.
 
     minutes е медианата от няколко тръгвания в делничен ден сутрин, с чакането и ходенето пеша;
     best_minutes е най-бързото от тях.
     """
     try:
-        timetable, reason = load_timetable(city)
+        timetable, reason = load_timetable(city, day)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:
         return {"ok": False, "reason": f"разписанието не може да се прочете ({type(error).__name__})"}
     if timetable is None:
